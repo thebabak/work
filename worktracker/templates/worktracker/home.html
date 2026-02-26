@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Hours Tracker</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: #11182d;
+      --panel-2: #161f38;
+      --text: #e8ecf7;
+      --muted: #a9b3c9;
+      --line: rgba(255,255,255,.08);
+      --accent: #5b8cff;
+      --accent-2: #7a5cff;
+      --success: #2db783;
+      --danger: #ff5d73;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,.18), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(122,92,255,.16), transparent 60%),
+        linear-gradient(180deg, #0a0f1d 0%, #0b1020 100%);
+      min-height: 100vh;
+    }
+
+    .container{
+      width: min(1320px, 95%);
+      margin: 28px auto 40px;
+    }
+
+    .hero{
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero h1{
+      margin:0;
+      font-size: clamp(22px, 3vw, 32px);
+      letter-spacing: .2px;
+    }
+
+    .hero p{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .badge{
+      border: 1px solid rgba(91,140,255,.35);
+      background: rgba(91,140,255,.12);
+      color: #cfe0ff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.015));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 8px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.015);
+    }
+
+    .card-header h2{
+      margin:0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-header small{
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .card-body{
+      padding: 18px;
+    }
+
+    form{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full{
+      grid-column: 1 / -1;
+    }
+
+    label{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+
+    input, select{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      outline: none;
+      transition: .18s ease;
+      font-size: 14px;
+    }
+
+    input::placeholder{
+      color: #8d97ad;
+    }
+
+    input:focus, select:focus{
+      border-color: rgba(91,140,255,.65);
+      box-shadow: 0 0 0 4px rgba(91,140,255,.16);
+      background: rgba(255,255,255,.045);
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(0.9);
+      opacity: .9;
+      cursor: pointer;
+    }
+
+    .help{
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions{
+      display:flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn{
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      transition: .18s ease;
+    }
+
+    .btn-primary{
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 22px rgba(91,140,255,.25);
+    }
+
+    .btn-primary:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(91,140,255,.3);
+    }
+
+    .btn-secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .btn-secondary:hover{
+      background: rgba(255,255,255,.08);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      max-height: 700px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .stat{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,.018);
+    }
+
+    .stat .label{
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stat .value{
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      line-height: 1.15;
+    }
+
+    .stat .sub{
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th, td{
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th{
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #121a31;
+      color: #cbd5ea;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    tr:hover td{
+      background: rgba(255,255,255,.02);
+    }
+
+    td.muted{
+      color: var(--muted);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(45,183,131,.28);
+      color: #bcf7e2;
+      background: rgba(45,183,131,.12);
+    }
+
+    .empty{
+      text-align:center;
+      color: var(--muted);
+      padding: 18px;
+      border: 1px dashed rgba(255,255,255,.1);
+      border-radius: 12px;
+      background: rgba(255,255,255,.015);
+    }
+
+    .reports{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .report-table table{
+      min-width: 100%;
+    }
+
+    .report-table th, .report-table td{
+      white-space: normal;
+    }
+
+    .errorlist{
+      list-style: none;
+      margin: 0 0 10px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,93,115,.25);
+      background: rgba(255,93,115,.10);
+      color: #ffd1d8;
+      font-size: 13px;
+    }
+
+    .footer-note{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .hint-line{
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1280px){
+      .reports{
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 1100px){
+      .grid{
+        grid-template-columns: 1fr;
+      }
+      .stats{
+        grid-template-columns: repeat(2, 1fr);
+        max-height: none;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 900px){
+      form{
+        grid-template-columns: 1fr 1fr;
+      }
+      .reports{
+        grid-template-columns: 1fr;
+      }
+      .stats{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px){
+      .hero{
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      form{
+        grid-template-columns: 1fr;
+      }
+      .actions{
+        justify-content: stretch;
+      }
+      .actions .btn{
+        width:100%;
+      }
+      .table-wrap{
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <section class="hero">
+      <div>
+        <h1>Work Hours Tracker</h1>
+        <p>
+          Track check-in / check-out times, calculate weekly and monthly totals,
+          and support both Gregorian + Jalali dates.
+        </p>
+      </div>
+      <div class="badge">Django • Jalali + Gregorian</div>
+    </section>
+
+    <section class="grid">
+      <!-- Form Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Add New Entry</h2>
+            <small>Enter one work record per date</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="field">
+              <label for="{{ form.calendar_type.id_for_label }}">Calendar Type</label>
+              {{ form.calendar_type }}
+            </div>
+
+            <div class="field">
+              <label for="{{ form.date_input.id_for_label }}">Date</label>
+              {{ form.date_input }}
+            </div>
+
+            <div class="field">
+              <label for="{{ form.check_in.id_for_label }}">Check-in</label>
+              {{ form.check_in }}
+            </div>
+
+            <div class="field">
+              <label for="{{ form.check_out.id_for_label }}">Check-out</label>
+              {{ form.check_out }}
+            </div>
+
+            <div class="field full">
+              <div class="help">{{ form.date_input.help_text }}</div>
+            </div>
+
+            <div class="field full actions">
+              <button type="reset" class="btn btn-secondary">Clear</button>
+              <button type="submit" class="btn btn-primary">Save Entry</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Side Summary Card (Jalali-based) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Quick Summary (Jalali)</h2>
+            <small>Jalali week + Jalali month targets and remaining work</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Total Entries</div>
+              <div class="value">{{ entries|length }}</div>
+              <div class="sub">Number of saved work records</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Current Week Total (Jalali Week)</div>
+              <div class="value">{{ current_j_week_total.worked_hm }}</div>
+              <div class="sub">
+                {{ current_j_week_total.start_j }} → {{ current_j_week_total.end_j }}
+              </div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Weekly Target</div>
+              <div class="value">{{ weekly_target_hm }}</div>
+              <div class="sub">Fixed weekly target (Jalali week basis in summary)</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Remaining This Week (Jalali Week)</div>
+              <div class="value">{{ remaining_week_hm }}</div>
+              <div class="sub">Weekly target - current Jalali week total</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Current Month Total (Jalali)</div>
+              <div class="value">{{ current_j_month_total.worked_hm }}</div>
+              <div class="sub">{{ current_j_month_total.year }} / {{ current_j_month_total.month }}</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Monthly Target (Jalali Month)</div>
+              <div class="value">{{ monthly_target_hm }}</div>
+              <div class="sub">
+                {% if monthly_target_source == "admin" %}
+                  Set from Admin for current Jalali month
+                {% else %}
+                  Default fallback (169:00)
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Remaining This Month (Jalali)</div>
+              <div class="value">{{ remaining_j_month_hm }}</div>
+              <div class="sub">Monthly target - current Jalali month total</div>
+            </div>
+          </div>
+
+          <div class="hint-line">
+            Tip: Manage monthly Jalali targets in Django Admin → <strong>Jalali Monthly Targets</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Entries Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Entries</h2>
+          <small>Saved daily work logs</small>
+        </div>
+        <div class="pill">Auto duration (incl. night shifts)</div>
+      </div>
+      <div class="card-body">
+        {% if entries %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Gregorian Date</th>
+                  <th>Jalali Date</th>
+                  <th>Check-in</th>
+                  <th>Check-out</th>
+                  <th>Worked</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in entries %}
+                  <tr>
+                    <td>{{ e.work_date }}</td>
+                    <td class="muted">{{ e.jalali_date }}</td>
+                    <td>{{ e.check_in|time:"H:i" }}</td>
+                    <td>{{ e.check_out|time:"H:i" }}</td>
+                    <td><strong>{{ e.worked_hm }}</strong></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty">No entries yet. Add your first work record above 👆</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section class="reports">
+      <div class="card report-table">
+        <div class="card-header">
+          <div>
+            <h2>Weekly Report (Jalali Week)</h2>
+            <small>Saturday → Friday grouping</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if weekly_j_report %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Jalali Week Range</th>
+                    <th>Gregorian Range</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in weekly_j_report %}
+                    <tr>
+                      <td>{{ r.start_j }} → {{ r.end_j }}</td>
+                      <td>{{ r.start_g }} → {{ r.end_g }}</td>
+                      <td><strong>{{ r.worked_hm }}</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty">No data</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card report-table">
+        <div class="card-header">
+          <div>
+            <h2>Weekly Report (ISO)</h2>
+            <small>Gregorian ISO week grouping</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if weekly_report %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Week</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in weekly_report %}
+                    <tr>
+                      <td>{{ r.year }}</td>
+                      <td>{{ r.week }}</td>
+                      <td><strong>{{ r.worked_hm }}</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty">No data</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card report-table">
+        <div class="card-header">
+          <div>
+            <h2>Monthly (Gregorian)</h2>
+            <small>By Gregorian year/month</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if monthly_g_report %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Month</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in monthly_g_report %}
+                    <tr>
+                      <td>{{ r.year }}</td>
+                      <td>{{ r.month }}</td>
+                      <td><strong>{{ r.worked_hm }}</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty">No data</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card report-table">
+        <div class="card-header">
+          <div>
+            <h2>Monthly (Jalali)</h2>
+            <small>By Jalali year/month</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if monthly_j_report %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Month</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in monthly_j_report %}
+                    <tr>
+                      <td>{{ r.year }}</td>
+                      <td>{{ r.month }}</td>
+                      <td><strong>{{ r.worked_hm }}</strong></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty">No data</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Tip: You can enter Jalali date (e.g. 1404-12-01) or Gregorian date (e.g. 2026-02-20) depending on selected calendar type.
+      <br />
+      Quick Summary uses Jalali week (Saturday → Friday) and Jalali month.
+      Monthly target is read from Admin for the current Jalali month (if set); otherwise it falls back to 169:00.
+    </div>
+
+  </div>
+</body>
+</html>
